@@ -51,6 +51,15 @@ button{font:inherit;font-size:13px;background:var(--card2);color:var(--text);bor
 button:disabled{opacity:.5;cursor:default}
 .markbar{display:none;gap:6px;margin-top:8px}.signed .markbar{display:flex}
 footer{margin-top:30px;color:var(--muted);font-size:12px}
+
+.tabbed section{display:none;margin-top:14px}
+.tabbed section.on{display:block}
+.tabbed #closed.on,.tabbed #closed{display:none}
+.tabbed #closed.on{display:block}
+.tabbed #applied.on~#closed{display:none}
+nav a.cur{background:var(--accent);color:var(--bg);border-color:var(--accent)}nav a.cur b{color:inherit}
+.stats.compact{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.stats.compact .stat{padding:6px 8px}.stats.compact .stat b{font-size:17px}
+#nextList .card:first-child{border-left:4px solid var(--bad)}
 </style>
 </head>
 <body>
@@ -109,5 +118,18 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
 </main>
 <script type="module" src="./app.js"></script>
 <script type="module" src="./private.js"></script>
+<script>
+(()=>{const main=document.querySelector('main');main.classList.add('tabbed');
+const ids=['next','open','backup','applied','sources'];
+function show(){let h=(location.hash||'#next').slice(1);if(h==='closed')h='applied';if(!ids.includes(h))h='next';
+ids.forEach(i=>document.getElementById(i).classList.toggle('on',i===h));
+document.getElementById('closed').classList.toggle('on',h==='applied');
+document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('cur',a.getAttribute('href')==='#'+h));
+window.scrollTo(0,0);}
+addEventListener('hashchange',show);
+new MutationObserver(()=>show()).observe(document.getElementById('nav'),{childList:true});
+const st=document.getElementById('stats');new MutationObserver(()=>st.classList.add('compact')).observe(st,{childList:true});
+show();})();
+</script>
 </body>
 </html>
