@@ -16,6 +16,18 @@
   },
   "applications": [
     {
+      "recordId": "app-m2m-group-pfe-apache-kafka-architecture-distribuee",
+      "company": "M2M Group",
+      "role": "Apache Kafka & Architecture distribuée",
+      "channel": "email",
+      "status": "Sent",
+      "date": "2026-12-04",
+      "cv": "Mohssine_Echlaihi_PFE_Java_Backend_FR.pdf",
+      "postingUrl": "https://fr.linkedin.com/posts/asmaa-b-a9329a21a_recrutement-stagepfe-m2mgroup-activity-7532039903988232192-H2s2",
+      "source": "Connected Gmail sent label",
+      "evidenceCategory": "Verified direct outgoing PFE application with CV attachment; employer receipt unconfirmed"
+    },
+    {
       "company": "AVL Maroc",
       "role": "PFE Software Development",
       "channel": "email",
