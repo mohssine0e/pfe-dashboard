@@ -3,7 +3,7 @@
 // email tracker summary). Read-only: no send, apply or mailto controls.
 
 import {companyKey as coKey, sameCompany, roleSimilarity as roleSim, roleMatch, roleTokens, postingKey as urlKey, samePosting, STATUS as ST, classify, isSubmitted, chooseStatus, moroccoDay, moroccoTime} from './tracker-core.js';
-import {getSnapshot, initWorkQueue} from './work-queue.js';
+import {getSnapshot, initWorkQueue, matchOpportunityAudit} from './work-queue.js';
 const $ = id => document.getElementById(id);
 // Times use the viewer's own clock and time zone.
 const NOW = new Date();
@@ -171,8 +171,8 @@ async function buildModel() {
   for (const a of snapshot?.applications || []) {
     const candidate={company:a.company,role:a.role,channel:a.channel,url:a.url,postingId:a.postingId,first:a.date,last:a.date,st:a.status,statusText:ST[a.status]?.label||'Unverified',evidence:a.evidence||'Private import',events:[],src:'snapshot',privateId:a.id};
     let r=recs.find(x=>samePosting(x,candidate));
-    if(!r)r=recFor(a.company,a.role,false);
-    if(r){bump(r,a.status,a.date,'Private snapshot',a.evidence);r.channel ||= a.channel;r.url ||= a.url;r.evidence=a.evidence||r.evidence;r.src='snapshot';r.privateId=a.id;r.statusText=ST[r.st]?.label||r.statusText;}
+    if(!r){const candidateMatch=recFor(a.company,a.role,false);if(candidateMatch&&(!candidateMatch.url||!a.url||samePosting(candidateMatch,candidate)))r=candidateMatch;}
+    if(r){const older=r.last&&(!a.date||a.date<r.last);if(older&&!a.date)r.events.push({st:a.status,day:null,label:'Private snapshot',evidence:a.evidence});else bump(r,a.status,a.date,'Private snapshot',a.evidence);r.channel ||= a.channel;r.url ||= a.url;if(!older&&r.st===a.status)r.evidence=a.evidence||r.evidence;r.src='snapshot';r.privateId=a.id;r.statusText=ST[r.st]?.label||r.statusText;}
     else recs.push(candidate);
   }
 
@@ -223,7 +223,9 @@ async function buildModel() {
     const dl = o.deadline && o.deadline.day;
     o.past = !!(dl && daysUntil(dl) < 0);
     if (!o.fit) o.estFit = estFit(o);
-    o.isClosed = !o.applied && (o.closed || o.privateExpired || o.past);
+    o.audit=matchOpportunityAudit(o,snapshot?.opportunityAudits);
+    const auditCurrent=o.audit&&(!S.lastSyncedAt||Date.parse(o.audit.checkedAt)>=Date.parse(S.lastSyncedAt));
+    o.isClosed = !o.applied && (o.privateExpired || o.past || (auditCurrent&&o.audit.status==='closed') || (o.closed&&!(auditCurrent&&o.audit.status==='open')));
   }
 
   // ---- completion queue (seen, not confirmed) ----
@@ -241,6 +243,8 @@ async function buildModel() {
       continue;
     }
     if (m && !m.other && isSubmitted(m.r.st)) continue; // confirmed employer submission only
+    o.audit=matchOpportunityAudit(o,snapshot?.opportunityAudits);
+    if(o.audit?.status==='closed'&&(!S.lastSyncedAt||Date.parse(o.audit.checkedAt)>=Date.parse(S.lastSyncedAt)))continue;
     o.status = q.status; o.completion=true; queue.push(o);
 
   }
@@ -262,18 +266,24 @@ function deadlineTag(d) {
   const cls = n < 0 ? 'bad' : n <= 3 ? 'bad' : n <= 10 ? 'warn' : '';
   return tag(`Deadline ${fmtDay(d.day)} (${relDays(d.day)})`, cls + ' solid') + ' ' + tag(d.verified ? 'verified' : 'unverified', d.verified ? 'good' : 'warn');
 }
+function auditedLabel(a){
+  if(!a)return '';
+  const label=a.status==='open'?'Open when checked':a.status==='closed'?'Closed when checked':'Status unconfirmed';
+  return tag(label+' · '+isoDay(a.checkedAt),a.status==='open'?'good':a.status==='closed'?'bad':'warn');
+}
 function offerCard(o) {
   const urgent = o.deadline && daysUntil(o.deadline.day) <= 7 && daysUntil(o.deadline.day) >= 0;
   const kv = [];
   kv.push(['Apply via', esc(clip(o.route || 'Not stated', 220)) + (o.official && safeUrl(o.official) && urlKey(o.official) !== urlKey(o.url) ? ' — ' + link(o.official, 'official application page') : '')]);
   if (o.email) kv.push(['Email', esc(o.email) + ' (from the public posting)']);
+  if(o.audit)kv.push(['Private check',esc(o.audit.evidence||'Listing status recorded locally')]);
   if (o.cv) kv.push(['CV', esc(o.cv)]);
   if (o.next) kv.push(['Next step', esc(clip(o.next, 240))]);
   if (o.why && o.origin === 'backup') kv.push(['Why', esc(clip(o.why, 240))]);
   if (o.otherRoleApplied) kv.push(['Note', `You already applied to ${esc(o.otherRoleApplied.company)} for “${esc(clip(o.otherRoleApplied.role, 80))}”. Check the exact listing before applying; the roles may differ.`]);
   return `<article class="card ${urgent ? 'urgent' : ''}" data-url="${esc(o.url || '')}" data-company="${esc(o.company)}" data-title="${esc(o.title)}">
     <h3><span class="co">${esc(o.company)}</span></h3><p class="offer-title">${esc(o.title)}</p>
-    <div class="row">${deadlineTag(o.deadline)} ${fitTag(o.fit || o.estFit, !o.fit)} ${o.location ? tag(clip(o.location, 40)) : ''} ${o.paid ? tag(clip(o.paid,55),'good') : ''}</div>
+    <div class="row">${deadlineTag(o.deadline)} ${auditedLabel(o.audit)} ${fitTag(o.fit || o.estFit, !o.fit)} ${o.location ? tag(clip(o.location, 40)) : ''} ${o.paid ? tag(clip(o.paid,55),'good') : ''}</div>
     <div class="row">Source: ${link(o.url, clip(o.source || 'listing', 60)) || esc(clip(o.source || 'not recorded', 60))} ${tag(o.titleVerified ? 'title verified' : 'title unverified', o.titleVerified ? 'good' : 'warn')}${o.found ? ' · found ' + esc(fmtDay(isoDay(o.found))) : ''}</div>
     <details class="offer-more"><summary>Application details</summary><dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></details>
     <div class="markbar"><button data-mark="applied">I applied</button><button data-mark="expired">Closed</button></div>
@@ -325,7 +335,7 @@ function render(M) {
     items.push({when: day ? day + 'T23:00:00+01:00' : '9999', cls: day && daysUntil(day) <= 3 ? 'urgent' : '', html: `<h3><span class="co">${esc(p.company)}</span></h3><div class="row t">${esc(clip(p.task, 260))}</div><div class="row">${day ? tag(fmtDay(day) + ' (' + relDays(day) + ')', 'solid') : ''} ${tag('from main tracker')}</div>`});
   }
   for (const o of historicalStale?[]:open.concat(bOpen)) {
-    if (o.deadline && daysUntil(o.deadline.day) <= 10) items.push({when: o.deadline.day + 'T23:00:00+01:00', cls: daysUntil(o.deadline.day) <= 3 ? 'hot' : 'urgent', html: `<h3>Apply — <span class="co">${esc(o.company)}</span>, ${esc(clip(o.title, 90))}</h3><div class="row">${deadlineTag(o.deadline)} ${fitTag(o.fit)}</div>`});
+    if (o.deadline && daysUntil(o.deadline.day) <= 10) items.push({when: o.deadline.day + 'T23:00:00+01:00', cls: daysUntil(o.deadline.day) <= 3 ? 'hot' : 'urgent', html: `<h3>Apply — <span class="co">${esc(o.company)}</span>, ${esc(clip(o.title, 90))}</h3><div class="row">${deadlineTag(o.deadline)} ${auditedLabel(o.audit)} ${fitTag(o.fit)}</div>`});
   }
   if (unfinished.length&&!historicalStale) items.push({when: '9999y', cls: 'urgent', html: `<h3>Finish ${unfinished.length} started application${unfinished.length > 1 ? 's' : ''}</h3><div class="row t">The tracker says these were started but not submitted. Finish them or drop them.</div><ul class="fresh">${unfinished.map(r => `<li><b>${esc(r.company)}</b> — ${r.url && safeUrl(r.url) ? link(r.url, clip(r.role, 80)) : esc(clip(r.role, 80))} <span style="color:var(--muted)">(${esc(clip(r.channel, 30))}${r.first ? ', ' + esc(fmtDay(r.first)) : ''})</span></li>`).join('')}</ul>`});
   const t = E && E.emailTracker;
@@ -346,7 +356,13 @@ function render(M) {
   const q = M.queue.sort((a, b) => (a.warn ? 1 : 0) - (b.warn ? 1 : 0) || String(b.found || '').localeCompare(String(a.found || '')));
   $('checkSum').textContent = `Seen but not confirmed (${q.length})`;
   $('checkCount').textContent=q.length;
-  $('checkList').innerHTML = q.filter(o=>!offerQuery||norm([o.company,o.title,o.platform].join(' ')).includes(offerQuery)).map(o => `<article class="card"><h3><span class="co">${esc(o.company)}</span> — ${esc(o.title)}</h3><div class="row">${link(o.url, o.platform || 'listing') || esc(o.platform || '')} ${tag(String(o.status).replace(/-/g, ' '))} ${o.warn ? tag('fit warning', 'warn') : ''} ${o.pfe === false ? tag('not a PFE', 'bad') : ''}</div>${o.warn ? `<div class="row">${esc(clip(o.warn, 200))}</div>` : ''}</article>`).join('');
+  $('checkList').innerHTML = q.filter(o=>!offerQuery||norm([o.company,o.title,o.platform].join(' ')).includes(offerQuery)).map(o => `<article class="card"><h3><span class="co">${esc(o.company)}</span> — ${esc(o.title)}</h3><div class="row">${link(o.url, o.platform || 'listing') || esc(o.platform || '')} ${tag(String(o.status).replace(/-/g, ' '))} ${auditedLabel(o.audit)} ${o.warn ? tag('fit warning', 'warn') : ''} ${o.pfe === false ? tag('not a PFE', 'bad') : ''}</div>${o.warn ? `<div class="row">${esc(clip(o.warn, 200))}</div>` : ''}</article>`).join('');
+
+  // Private audit history is deliberately separate from application records.
+  const audits=(M.snapshot?.opportunityAudits||[]).slice().sort((a,b)=>Date.parse(b.checkedAt)-Date.parse(a.checkedAt));
+  $('auditCount').textContent=audits.length;
+  const auditVisible=audits.filter(a=>!offerQuery||norm([a.company,a.role,a.url,a.evidence].join(' ')).includes(offerQuery));
+  $('auditList').innerHTML=auditVisible.length?auditVisible.map(a=>`<article class="card"><h3>${esc(a.company||'Listing audit')}</h3><p class="offer-title">${esc(a.role||a.postingId||a.url||'Opportunity')}</p><div class="row">${auditedLabel(a)} ${link(a.url,'Original listing')}</div><p class="muted">${esc(a.evidence||'Evidence not supplied')}</p></article>`).join(''):'<p class="empty">No matching private listing checks. Import a snapshot with opportunity audits to review them.</p>';
 
   // ---- Backup ----
   $('backupList').innerHTML = backupVisible.length ? backupVisible.map(offerCard).join('') : '<p class="empty">No additional offers found yet.</p>';
@@ -379,7 +395,7 @@ function render(M) {
 
   // ---- Closed ----
   $('closedSum').textContent = `Closed or past deadline (${closed.length})`;
-  $('closedList').innerHTML = closed.filter(o=>!offerQuery||norm([o.company,o.title,o.role].join(' ')).includes(offerQuery)).map(o => `<article class="card"><h3><span class="co">${esc(o.company)}</span> — ${esc(o.title)}</h3><div class="row">${o.deadline ? deadlineTag(o.deadline) : ''} ${o.privateExpired ? tag('you marked closed') : o.closed ? tag('listing closed') : ''} ${link(o.url, 'listing')}</div></article>`).join('') || '<p class="empty">None.</p>';
+  $('closedList').innerHTML = closed.filter(o=>!offerQuery||norm([o.company,o.title,o.role].join(' ')).includes(offerQuery)).map(o => `<article class="card"><h3><span class="co">${esc(o.company)}</span> — ${esc(o.title)}</h3><div class="row">${o.deadline ? deadlineTag(o.deadline) : ''} ${o.privateExpired ? tag('you marked closed') : o.closed ? tag('listing closed') : ''} ${auditedLabel(o.audit)} ${link(o.url, 'listing')}</div></article>`).join('') || '<p class="empty">None.</p>';
 
   // ---- Focused overview: private snapshot when available; archive is clearly separate ----
   const snapshot=M.snapshot,taskRows=snapshot?.tasks||[],openTasks=taskRows.filter(t=>!['done','cancelled'].includes(t.status));
