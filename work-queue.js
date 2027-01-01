@@ -1,5 +1,5 @@
 /* Private, local-only work queue and application snapshot. No network I/O. */
-import {TRACKER_VERSION, STATUS, postingKey} from './tracker-core.js';
+import {TRACKER_VERSION, STATUS, postingKey} from './tracker-core.js?v=20270101-4';
 const KEY='pfe-dashboard.private-work.v1';
 const TASK_STATUS=['todo','in progress','waiting','blocked','done','cancelled'];
 const OWNERS=['assistant','user','other'];
