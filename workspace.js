@@ -1,0 +1,9 @@
+/* Small router: one focused view per screen, direct hash links and mobile nav. */
+const routes={overview:'Overview',applied:'Applications',open:'Opportunities',workQueue:'Tasks',sources:'Settings'};
+const aliases={next:'overview',backup:'open',closed:'open',tasks:'workQueue',applications:'applied',opportunities:'open',settings:'sources'};
+const $=s=>document.querySelector(s);
+function activateOffer(tab){document.querySelectorAll('[data-offer-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.offerTab===tab)));document.querySelectorAll('[data-offer-panel]').forEach(p=>p.hidden=p.dataset.offerPanel!==tab);}
+export function routeFor(hash){const key=String(hash||'').replace(/^\#\/?/,'');return routes[key]?key:aliases[key]||'overview'}
+function route(){const hash=location.hash;const current=routeFor(hash);document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==current);document.querySelectorAll('[data-route]').forEach(a=>{if(a.dataset.route===current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});$('#pageTitle').textContent=routes[current]; document.title=`${routes[current]} · PFE Desk`; if(hash==='#backup'||hash==='#closed')activateOffer(hash.slice(1));window.scrollTo({top:0,behavior:'instant'});}
+function theme(value){document.documentElement.dataset.theme=value;$('#themeToggle').setAttribute('aria-label',value==='dark'?'Switch to light theme':'Switch to dark theme');try{localStorage.setItem('pfe-desk-theme',value)}catch{}}
+if(typeof document!=='undefined'&&$('#pageTitle')){try{theme(localStorage.getItem('pfe-desk-theme')==='light'?'light':'dark')}catch{theme('dark')};$('#themeToggle').addEventListener('click',()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark'));document.querySelectorAll('[data-offer-tab]').forEach(b=>b.addEventListener('click',()=>activateOffer(b.dataset.offerTab)));window.addEventListener('hashchange',route);route();}
