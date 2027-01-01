@@ -26,24 +26,30 @@ const $=id=>document.getElementById(id);
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el};
 const rank={urgent:0,high:1,normal:2,low:3};
 const ownerLabel={assistant:'Sin / assistant',user:'Mohssine',other:'External'};
+export function selectTasks(tasks,query='',owner='all',state='open'){
+  const q=String(query).toLowerCase().trim();
+  return tasks.filter(t=>(!q||[t.title,t.description,t.nextAction].join(' ').toLowerCase().includes(q))&&(owner==='all'||t.owner===owner)&&(state==='all'||(state==='open'?!['done','cancelled'].includes(t.status):t.status===state))).sort((a,b)=>(['done','cancelled'].includes(a.status)?1:0)-(['done','cancelled'].includes(b.status)?1:0)||rank[a.priority]-rank[b.priority]||(a.due||'9999').localeCompare(b.due||'9999')||a.title.localeCompare(b.title));
+}
 function render(){
   const root=$('workQueueList');if(!root)return;
-  const snapshot=getSnapshot(),tasks=snapshot?.tasks||[],active=tasks.filter(t=>t.status!=='done'&&t.status!=='cancelled');
-  root.replaceChildren();$('workQueueCount').textContent=active.length+' open';
-  $('workQueueStatus').textContent=snapshot?`${tasks.length} tasks · ${snapshot.applications.length} private application records · imported snapshot ${snapshot.generatedAt?new Date(snapshot.generatedAt).toLocaleString():'(date unavailable)'}`:'No private snapshot imported. Use Import to load the file shared by Sin.';
+  const snapshot=getSnapshot(),tasks=snapshot?.tasks||[],active=tasks.filter(t=>!['done','cancelled'].includes(t.status));
+  root.replaceChildren();$('workQueueCount').textContent=active.length;
+  $('workQueueStatus').textContent=snapshot?`${tasks.length} tasks · ${snapshot.applications.length} attempts · updated ${snapshot.generatedAt?new Date(snapshot.generatedAt).toLocaleDateString():'unknown'}`:'No private snapshot loaded. Import the file from Sin.';
   $('workQueueExport').disabled=!snapshot;$('workQueueClear').disabled=!snapshot;
-  if(!tasks.length){root.append(node('p','Import your private snapshot to see deadlines, pending applications and next actions. It stays in this browser; nothing is uploaded or sent.','empty'));return}
-  const sorted=tasks.slice().sort((a,b)=>(['done','cancelled'].includes(a.status)?1:0)-(['done','cancelled'].includes(b.status)?1:0)||rank[a.priority]-rank[b.priority]||(a.due||'9999').localeCompare(b.due||'9999')||a.title.localeCompare(b.title));
+  const sum=$('taskSummary');if(sum){sum.replaceChildren();for(const [label,n] of [['Open',active.length],['Mine',active.filter(t=>t.owner==='user').length],['Sin',active.filter(t=>t.owner==='assistant').length],['Blocked',active.filter(t=>t.status==='blocked').length]]){const pill=node('div',undefined,'task-count');pill.append(node('b',n),node('span',label));sum.append(pill)}}
+  if(!tasks.length){root.append(node('p','Import your JSON snapshot to start tracking deadlines, owners and blockers. It remains in this browser.','empty'));return}
+  const sorted=selectTasks(tasks,$('taskSearch')?.value||'',$('taskOwner')?.value||'all',$('taskState')?.value||'open');
+  if(!sorted.length){root.append(node('p','No tasks match these filters.','empty'));return}
   for(const task of sorted){
-    const c=node('article',undefined,'card queue-card'+(task.priority==='urgent'?' hot':task.priority==='high'?' urgent':''));
-    c.append(node('h3',task.title));const meta=node('div',undefined,'row queue-meta');
-    meta.append(node('span',task.priority+' priority','tag '+(task.priority==='urgent'?'bad':task.priority==='high'?'warn':'')),node('span',task.status,'tag '+(task.status==='done'?'good':task.status==='blocked'?'warn':'')),node('span',ownerLabel[task.owner],'tag'));
-    if(task.due)meta.append(node('span','Due '+task.due,'tag info'));c.append(meta);
-    if(task.description)c.append(node('p',task.description,'row t'));
-    if(task.nextAction)c.append(node('p',task.nextAction,'row'));
-    const actions=node('div',undefined,'row queue-actions');const label=node('label','Status ');const select=document.createElement('select');select.setAttribute('aria-label','Status of '+task.title);for(const s of TASK_STATUS){const opt=node('option',s);opt.value=s;opt.selected=task.status===s;select.append(opt)};label.append(select);actions.append(label);
+    const c=node('article',undefined,'task-card');c.append(node('span',undefined,'task-indicator '+task.priority));
+    const body=node('div',undefined,'task-body');body.append(node('h3',task.title));const meta=node('div',undefined,'task-meta');
+    meta.append(node('span',task.priority,'tag '+(task.priority==='urgent'?'bad':task.priority==='high'?'warn':'')),node('span',task.status,'tag '+(task.status==='done'?'good':task.status==='blocked'?'warn':'')));
+    if(task.due)meta.append(node('span','Due '+task.due,'tag info'));body.append(meta);
+    if(task.description)body.append(node('p',task.description));
+    if(task.nextAction||task.link){const details=node('details');details.append(node('summary','Next action'));if(task.nextAction)details.append(node('p',task.nextAction));if(task.link){const link=node('a','Open source');link.href=task.link;link.target='_blank';link.rel='noopener noreferrer';details.append(link)}body.append(details)}c.append(body);
+    const controls=node('div',undefined,'task-actions');controls.append(node('span',ownerLabel[task.owner],'task-owner'));const select=document.createElement('select');select.className='task-status-select';select.setAttribute('aria-label','Status of '+task.title);for(const status of TASK_STATUS){const opt=node('option',status);opt.value=status;opt.selected=task.status===status;select.append(opt)};controls.append(select);
     select.addEventListener('change',()=>{try{const state=getSnapshot();if(!state)return;state.tasks=state.tasks.map(t=>t.id===task.id?{...t,status:select.value}:t);write(state);render();}catch(e){$('workQueueStatus').textContent='Could not save locally: '+e.message}});
-    if(task.link){const a=node('a','Open source');a.href=task.link;a.target='_blank';a.rel='noopener noreferrer';actions.append(a)}c.append(actions);root.append(c);
+    c.append(controls);root.append(c);
   }
 }
 export function initWorkQueue(){
@@ -51,5 +57,6 @@ export function initWorkQueue(){
   $('workQueueImport').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{if(file.size>MAX_FILE)throw new Error('File must be smaller than 2 MB.');const incoming=validateSnapshot(JSON.parse(await file.text()));write(mergeSnapshots(getSnapshot(),incoming));render();}catch(e){$('workQueueStatus').textContent='Import failed: '+e.message}finally{event.target.value=''}});
   $('workQueueExport').addEventListener('click',()=>{const s=getSnapshot();if(!s)return;const href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=href;a.download='pfe-private-tracker.json';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000)});
   $('workQueueClear').addEventListener('click',()=>{if(!confirm('Remove this imported snapshot from this browser? Export a backup first if needed.'))return;localStorage.removeItem(KEY);document.dispatchEvent(new CustomEvent('pfe:private-snapshot-changed'));render()});
+  for(const id of ['taskSearch','taskOwner','taskState']){const input=$(id);if(input)input.addEventListener(id==='taskSearch'?'input':'change',render)}
   render();
 }

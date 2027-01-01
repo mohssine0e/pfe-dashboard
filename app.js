@@ -272,10 +272,10 @@ function offerCard(o) {
   if (o.why && o.origin === 'backup') kv.push(['Why', esc(clip(o.why, 240))]);
   if (o.otherRoleApplied) kv.push(['Note', `You already applied to ${esc(o.otherRoleApplied.company)} for “${esc(clip(o.otherRoleApplied.role, 80))}”. Check the exact listing before applying; the roles may differ.`]);
   return `<article class="card ${urgent ? 'urgent' : ''}" data-url="${esc(o.url || '')}" data-company="${esc(o.company)}" data-title="${esc(o.title)}">
-    <h3><span class="co">${esc(o.company)}</span> — ${esc(o.title)}${o.role ? ' <span style="color:var(--muted);font-weight:500">(' + esc(clip(o.role, 90)) + ')</span>' : ''}</h3>
+    <h3><span class="co">${esc(o.company)}</span></h3><p class="offer-title">${esc(o.title)}</p>
     <div class="row">${deadlineTag(o.deadline)} ${fitTag(o.fit || o.estFit, !o.fit)} ${o.location ? tag(clip(o.location, 40)) : ''} ${o.paid ? tag(clip(o.paid,55),'good') : ''}</div>
     <div class="row">Source: ${link(o.url, clip(o.source || 'listing', 60)) || esc(clip(o.source || 'not recorded', 60))} ${tag(o.titleVerified ? 'title verified' : 'title unverified', o.titleVerified ? 'good' : 'warn')}${o.found ? ' · found ' + esc(fmtDay(isoDay(o.found))) : ''}</div>
-    <dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    <details class="offer-more"><summary>Application details</summary><dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></details>
     <div class="markbar"><button data-mark="applied">I applied</button><button data-mark="expired">Closed</button></div>
   </article>`;
 }
@@ -299,11 +299,13 @@ function render(M) {
 
   // ---- Do next ----
   const items = [];
+  const historicalStale=age(S.lastSyncedAt).stale;
   for(const task of M.snapshot?.tasks||[]){
     if(['done','cancelled'].includes(task.status)||(!task.due&&task.priority!=='urgent'))continue;
     items.push({when:task.due?task.due+'T23:59:00+01:00':'0000',cls:task.priority==='urgent'?'hot':'urgent',html:`<h3>${esc(task.title)}</h3><div class="row t">${esc(task.description)}</div><div class="row">${task.due?tag('Due '+task.due,'warn'):''} ${tag(task.status)} <a href="#workQueue">Work queue</a></div>`});
   }
   for (const r of recs) {
+    if (historicalStale && r.src!=='snapshot') continue;
     if (r.interviewAt && Date.parse(r.interviewAt) > NOW - 2 * 36e5) {
       const note = r.events.find(e => e.st === 'interview' && e.note);
       items.push({when: r.interviewAt, cls: 'hot', html: `<h3>Interview — <span class="co">${esc(r.company)}</span>, ${esc(r.role)}</h3><div class="row t">${esc(fmtTime(r.interviewAt))} (${relDays(localDay(r.interviewAt))})</div>${note ? `<div class="row">${esc(note.note)}</div>` : ''}<div class="row">${tag('seen in Gmail', 'good')}</div>`});
@@ -311,7 +313,7 @@ function render(M) {
     if (r.testDue && !r.testDone && Date.parse(r.testDue) > NOW) items.push({when: r.testDue, cls: 'hot', html: `<h3>Test — <span class="co">${esc(r.company)}</span>, ${esc(r.role)}</h3><div class="row t">Due ${esc(fmtTime(r.testDue))}</div>`});
   }
   const companiesWithItem = new Set(items.map(i => coKey(i.html.match(/class="co">([^<]*)/)?.[1] || '')));
-  for (const p of S.priority || []) {
+  for (const p of historicalStale?[]:S.priority || []) {
     const kind = norm(p.kind);
     if (!/interview|deadline|assessment|unfinished|apply/.test(kind)) continue; // follow-ups are waiting, not actions
     const rec = recs.find(r => sameCompany(r.company, p.company));
@@ -322,68 +324,75 @@ function render(M) {
     if (day && daysUntil(day) < 0) continue;
     items.push({when: day ? day + 'T23:00:00+01:00' : '9999', cls: day && daysUntil(day) <= 3 ? 'urgent' : '', html: `<h3><span class="co">${esc(p.company)}</span></h3><div class="row t">${esc(clip(p.task, 260))}</div><div class="row">${day ? tag(fmtDay(day) + ' (' + relDays(day) + ')', 'solid') : ''} ${tag('from main tracker')}</div>`});
   }
-  for (const o of open.concat(bOpen)) {
+  for (const o of historicalStale?[]:open.concat(bOpen)) {
     if (o.deadline && daysUntil(o.deadline.day) <= 10) items.push({when: o.deadline.day + 'T23:00:00+01:00', cls: daysUntil(o.deadline.day) <= 3 ? 'hot' : 'urgent', html: `<h3>Apply — <span class="co">${esc(o.company)}</span>, ${esc(clip(o.title, 90))}</h3><div class="row">${deadlineTag(o.deadline)} ${fitTag(o.fit)}</div>`});
   }
-  if (unfinished.length) items.push({when: '9999y', cls: 'urgent', html: `<h3>Finish ${unfinished.length} started application${unfinished.length > 1 ? 's' : ''}</h3><div class="row t">The tracker says these were started but not submitted. Finish them or drop them.</div><ul class="fresh">${unfinished.map(r => `<li><b>${esc(r.company)}</b> — ${r.url && safeUrl(r.url) ? link(r.url, clip(r.role, 80)) : esc(clip(r.role, 80))} <span style="color:var(--muted)">(${esc(clip(r.channel, 30))}${r.first ? ', ' + esc(fmtDay(r.first)) : ''})</span></li>`).join('')}</ul>`});
+  if (unfinished.length&&!historicalStale) items.push({when: '9999y', cls: 'urgent', html: `<h3>Finish ${unfinished.length} started application${unfinished.length > 1 ? 's' : ''}</h3><div class="row t">The tracker says these were started but not submitted. Finish them or drop them.</div><ul class="fresh">${unfinished.map(r => `<li><b>${esc(r.company)}</b> — ${r.url && safeUrl(r.url) ? link(r.url, clip(r.role, 80)) : esc(clip(r.role, 80))} <span style="color:var(--muted)">(${esc(clip(r.channel, 30))}${r.first ? ', ' + esc(fmtDay(r.first)) : ''})</span></li>`).join('')}</ul>`});
   const t = E && E.emailTracker;
   if (t && t.draftedNotSent && !age(t.updatedAt).stale) {
     const by = t.draftedNotSentByLanguage || {};
     items.push({when: '9999z', cls: '', html: `<h3>${t.draftedNotSent} application emails drafted in Gmail, not sent</h3><div class="row t">${by.fr ? by.fr + ' French' : ''}${by.fr && by.en ? ', ' : ''}${by.en ? by.en + ' English' : ''}. They wait in your Drafts; nothing sends on its own.</div><div class="row">${tag('email tracker, updated ' + age(t.updatedAt).text)}</div>`});
   }
   items.sort((a, b) => String(a.when).localeCompare(String(b.when)));
-  $('nextList').innerHTML = items.length ? items.map(i => `<article class="card ${i.cls}">${i.html}</article>`).join('') : '<p class="empty">Nothing dated ahead.</p>';
+  $('nextList').innerHTML = items.length ? items.slice(0,4).map(i => `<article class="card ${i.cls}">${i.html}</article>`).join('') : '<p class="empty">No current confirmed actions. Import your latest private snapshot to see tasks and deadlines.</p>';
   $('nextCount').textContent = items.length ? items.length + ' items' : '';
 
   // ---- Open ----
   const offerQuery=norm($('searchOffers')?.value||'');const of=$('offerFilter')?.value||'all';
   const filterOffer=o=>(!offerQuery||norm([o.company,o.title,o.role,o.location].join(' ')).includes(offerQuery))&&(of==='all'||of==='verified'&&o.titleVerified||of==='strong'&&fitRank(o.fit||o.estFit)===0||of==='paid'&&!!o.paid);
   const openVisible=open.filter(filterOffer),backupVisible=bOpen.filter(filterOffer);
-  $('openList').innerHTML = openVisible.length ? openVisible.map(offerCard).join('') : '<p class="empty">No open offers in the main list that you have not applied to.</p>';
+  $('openList').innerHTML = openVisible.length ? openVisible.map(offerCard).join('') : '<p class="empty">No matching discovered candidates.</p>';
   $('openCount').textContent = open.length;
   const q = M.queue.sort((a, b) => (a.warn ? 1 : 0) - (b.warn ? 1 : 0) || String(b.found || '').localeCompare(String(a.found || '')));
   $('checkSum').textContent = `Seen but not confirmed (${q.length})`;
-  $('checkWrap').hidden = !q.length;
-  $('checkList').innerHTML = q.map(o => `<article class="card"><h3><span class="co">${esc(o.company)}</span> — ${esc(o.title)}</h3><div class="row">${link(o.url, o.platform || 'listing') || esc(o.platform || '')} ${tag(String(o.status).replace(/-/g, ' '))} ${o.warn ? tag('fit warning', 'warn') : ''} ${o.pfe === false ? tag('not a PFE', 'bad') : ''}</div>${o.warn ? `<div class="row">${esc(clip(o.warn, 200))}</div>` : ''}</article>`).join('');
+  $('checkCount').textContent=q.length;
+  $('checkList').innerHTML = q.filter(o=>!offerQuery||norm([o.company,o.title,o.platform].join(' ')).includes(offerQuery)).map(o => `<article class="card"><h3><span class="co">${esc(o.company)}</span> — ${esc(o.title)}</h3><div class="row">${link(o.url, o.platform || 'listing') || esc(o.platform || '')} ${tag(String(o.status).replace(/-/g, ' '))} ${o.warn ? tag('fit warning', 'warn') : ''} ${o.pfe === false ? tag('not a PFE', 'bad') : ''}</div>${o.warn ? `<div class="row">${esc(clip(o.warn, 200))}</div>` : ''}</article>`).join('');
 
   // ---- Backup ----
   $('backupList').innerHTML = backupVisible.length ? backupVisible.map(offerCard).join('') : '<p class="empty">No additional offers found yet.</p>';
   const bu = S.backupSearch && S.backupSearch.updatedAt;
-  $('backupCount').textContent = bOpen.length + (bu ? ' · updated ' + age(bu).text : '');
+  $('backupCount').textContent = bOpen.length;
 
   // ---- Applied ----
   const row = r => {
-    const s = ST[r.st] || ST.applied;
+    const s = ST[r.st] || ST.unknown;
     const evs = r.events.slice().sort((a, b) => String(b.day).localeCompare(String(a.day)));
-    const ev = norm(r.evidence).replace(/unverified|unconfirmed|not employer/g, ' ');
-    const ver = r.st === 'reported' || /user|self.report|you said/.test(ev) ? tag('you reported') : r.events.some(e => e.evidence === 'verified') || /verified|gmail|employer|confirm|sent label|sent from|portal/.test(ev) ? tag('verified', 'good') : tag('unverified', 'warn');
-    const detail = [r.statusText && r.statusText !== s.label ? clip(r.statusText, 120) : '', r.emailNote && r.emailNote !== r.statusText ? r.emailNote : '', ...evs.filter(e => e.note).map(e => e.note)].filter(Boolean);
-    return `<tr><td><b>${esc(r.company)}</b><br><span style="color:var(--muted)">${r.url && safeUrl(r.url) ? link(r.url, clip(r.role || r.offerTitle || 'listing', 90)) : esc(clip(r.role || r.offerTitle || '', 90))}</span></td>
-      <td data-l="Status">${tag(s.label, s.cls + ' solid')} ${ver}${detail.length ? `<div style="color:var(--muted);margin-top:3px">${detail.map(esc).join('<br>')}</div>` : ''}</td>
-      <td data-l="Via">${esc(clip(r.channel, 40))}</td><td class="nowrap" data-l="Last activity">${r.last ? esc(fmtDay(r.last)) : '—'}</td></tr>`;
+    const ev=norm(r.evidence).replace(/unverified|unconfirmed|not employer/g,' ');
+    const ver=r.src==='snapshot'?tag('private snapshot','info'):r.st==='reported'||/user|self.report|you said/.test(ev)?tag('reported'):r.events.some(e=>e.evidence==='verified')||/verified|gmail|employer|confirm|sent label|sent from|portal/.test(ev)?tag('verified','good'):tag('unverified','warn');
+    const detail=[r.src==='snapshot'?r.evidence:'',r.statusText&&r.statusText!==s.label?r.statusText:'',r.emailNote,...evs.filter(e=>e.note).map(e=>e.note)].filter(Boolean);
+    return `<tr><td><b>${esc(r.company)}</b><br><span style="color:var(--muted)">${r.url&&safeUrl(r.url)?link(r.url,clip(r.role||r.offerTitle||'Listing',100)):esc(clip(r.role||r.offerTitle||'Role not recorded',100))}</span></td><td>${tag(s.label,s.cls)} ${ver}${detail.length?`<details><summary>Evidence & notes</summary><div>${[...new Set(detail)].map(esc).join('<br>')}</div></details>`:''}</td><td>${esc(clip(r.channel||'—',40))}</td><td>${r.last?esc(fmtDay(r.last)):'—'}</td></tr>`;
   };
-  const table = rs => `<table class="table"><thead><tr><th>Company and role</th><th>Status</th><th>Via</th><th>Last activity</th></tr></thead><tbody>${rs.map(row).join('')}</tbody></table>`;
+  const table=rs=>`<table class="table"><thead><tr><th>Company / Role</th><th>Status / Evidence</th><th>Channel</th><th>Last activity</th></tr></thead><tbody>${rs.map(row).join('')}</tbody></table>`;
   const aq=norm($('searchApplications')?.value||'');const af=$('applicationFilter')?.value||'all';
-  const filterApp=r=>(!aq||norm([r.company,r.role,r.statusText].join(' ')).includes(aq))&&(af==='all'||r.st===af);
-  const shown=active.filter(filterApp),specShown=spec.filter(filterApp),rejectedShown=rejected.filter(filterApp),unfinishedShown=unfinished.filter(filterApp);
-  $('appliedActive').innerHTML = shown.length||unfinishedShown.length ? table([...shown,...unfinishedShown]) : '<p class="empty">No matching active records.</p>';
-  $('specSum').textContent = `Speculative emails with no reply (${spec.length} companies)`;
-  $('specWrap').hidden = !spec.length;
-  $('appliedSpec').innerHTML = `<p class="lead">CV sent by email without a specific posting. Addresses stay in the private tracker.</p><table class="table"><thead><tr><th>Company</th><th>What was sent</th><th>Sent</th></tr></thead><tbody>${specShown.map(r => `<tr><td><b>${esc(r.company)}</b></td><td data-l="Sent">${esc(r.statusText)}</td><td class="nowrap" data-l="Date">${r.last ? esc(fmtDay(r.last)) : '\u2014'}</td></tr>`).join('')}</tbody></table>`;
-  $('rejSum').textContent = `Rejected or email bounced (${rejected.length})`;
-  $('rejWrap').hidden = !rejected.length;
-  $('appliedRejected').innerHTML = table(rejectedShown); if((af!=='all'||aq)&&rejectedShown.length)$('rejWrap').open=true; if((af!=='all'||aq)&&specShown.length)$('specWrap').open=true;
-  $('appliedCount').textContent = `${active.length + spec.length + rejected.length + unfinished.length} tracked records`;
-  if($('privateCoverage')) $('privateCoverage').textContent=M.snapshot?`${M.snapshot.applications.length} imported private application records; statuses may overlap historical records. This is not a lifetime unique-application count.`:'Historical public source only. Import the private snapshot to add recent work.';
+  const scope=$('applicationScope')?.value||'all',sort=$('applicationSort')?.value||'recent';
+  const scoped = recs.filter(r=>scope==='all'||(scope==='private'?r.src==='snapshot':r.src!=='snapshot'));
+  const matched=scoped.filter(r=>(!aq||norm([r.company,r.role,r.channel,r.statusText,r.evidence].join(' ')).includes(aq))&&(af==='all'||r.st===af));
+  const recentSort=(a,b)=>String(b.last||'').localeCompare(String(a.last||''))||a.company.localeCompare(b.company);
+  matched.sort(sort==='company'?(a,b)=>a.company.localeCompare(b.company)||recentSort(a,b):sort==='stage'?(a,b)=>(ST[a.st]?.r??8)-(ST[b.st]?.r??8)||recentSort(a,b):recentSort);
+  const pageCount=Math.max(1,Math.ceil(matched.length/PAGE_SIZE));applicationPage=Math.max(1,Math.min(applicationPage,pageCount));const offset=(applicationPage-1)*PAGE_SIZE;
+  $('appliedActive').innerHTML=matched.length?table(matched.slice(offset,offset+PAGE_SIZE)):'<p class="empty">No matching application records.</p>';
+  $('applicationResults').textContent=`${matched.length} matching records`;
+  $('applicationPagination').innerHTML=`<button data-page="prev" ${applicationPage===1?'disabled':''}>← Earlier</button><span>${matched.length?offset+1:0}–${Math.min(offset+PAGE_SIZE,matched.length)} of ${matched.length}</span><button data-page="next" ${applicationPage===pageCount?'disabled':''}>Later →</button>`;
+  $('appliedCount').textContent=recs.length;
+  $('applicationSummary').innerHTML=[['all','All'],['ack','Received'],['interview','Interview'],['assessment','Assessment'],['applied','Submitted'],['bounced','Failed'],['rejected','Rejected']].map(([key,label])=>`<button class="status-chip" data-status-filter="${key}" aria-pressed="${af===key}">${label}<b>${key==='all'?scoped.length:scoped.filter(r=>r.st===key).length}</b></button>`).join('');
+  $('privateCoverage').textContent=M.snapshot?`${M.snapshot.applications.length} recent private records, plus historical archive (not a lifetime unique count).`:'Historical archive only. Import the current private snapshot for recent records.';
 
   // ---- Closed ----
   $('closedSum').textContent = `Closed or past deadline (${closed.length})`;
-  $('closedList').innerHTML = closed.map(o => `<article class="card"><h3><span class="co">${esc(o.company)}</span> — ${esc(o.title)}</h3><div class="row">${o.deadline ? deadlineTag(o.deadline) : ''} ${o.privateExpired ? tag('you marked closed') : o.closed ? tag('listing closed') : ''} ${link(o.url, 'listing')}</div></article>`).join('') || '<p class="empty">None.</p>';
+  $('closedList').innerHTML = closed.filter(o=>!offerQuery||norm([o.company,o.title,o.role].join(' ')).includes(offerQuery)).map(o => `<article class="card"><h3><span class="co">${esc(o.company)}</span> — ${esc(o.title)}</h3><div class="row">${o.deadline ? deadlineTag(o.deadline) : ''} ${o.privateExpired ? tag('you marked closed') : o.closed ? tag('listing closed') : ''} ${link(o.url, 'listing')}</div></article>`).join('') || '<p class="empty">None.</p>';
 
-  // ---- Stats + nav ----
-  const interviews = recs.filter(r => r.st === 'interview').length;
-  $('stats').innerHTML = [[open.length+bOpen.length, 'Discovered offers'], [active.length+spec.length, 'Tracked applications'], [interviews, 'Interview stage'], [unfinished.length+M.queue.length, 'Needs verification'], [recs.filter(r=>r.st==='bounced').length, 'Delivery failed'], [recs.filter(r=>r.st==='rejected').length, 'Not selected']].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
-  $('nav').innerHTML = [['next', 'Do next', items.length], ['open', 'Opportunities', open.length], ['backup', 'Backup', bOpen.length], ['applied', 'Applications', active.length + spec.length + rejected.length], ['sources', 'Sources', '']].map(([id, l, n]) => `<a href="#${id}">${l}${n !== '' ? '<b>' + n + '</b>' : ''}</a>`).join('');
+  // ---- Focused overview: private snapshot when available; archive is clearly separate ----
+  const snapshot=M.snapshot,taskRows=snapshot?.tasks||[],openTasks=taskRows.filter(t=>!['done','cancelled'].includes(t.status));
+  const scopeRows=snapshot?snapshot.applications.map(a=>({st:a.status,company:a.company,role:a.role,last:a.date,channel:a.channel})):recs;
+  const attemptCount=scopeRows.length,failed=scopeRows.filter(r=>r.st==='bounced').length,received=scopeRows.filter(r=>r.st==='ack').length;
+  const attention=snapshot?openTasks.filter(t=>t.status==='blocked'||t.priority==='urgent').length:unfinished.length+q.length;
+  $('stats').innerHTML=[[attemptCount,snapshot?'Recent attempts':'Tracked applications',snapshot?'Private snapshot':'Historical archive'],[snapshot?openTasks.length:open.length+bOpen.length,snapshot?'Open tasks':'Discovered candidates',snapshot?'In your work queue':'Recheck before applying'],[attention,'Needs attention',snapshot?'Blocked or urgent tasks':'Historical verification'],[received,'Received',`${failed} delivery failures`]].map(([n,l,sub])=>`<div class="stat"><b>${n}</b><span>${l}</span><small>${sub}</small></div>`).join('');
+  const pipelineGroups=[['Advanced',['interview','assessment','done','viewed'],'var(--accent)'],['Received',['ack'],'var(--good)'],['Submitted',['applied','reported'],'var(--info)'],['Needs verification',['incomplete','unknown','draft','pending'],'var(--warn)'],['Closed / failed',['rejected','bounced','closed'],'var(--bad)']].map(([name,states,color])=>({name,color,count:scopeRows.filter(r=>states.includes(r.st)).length}));
+  $('pipelineSummary').innerHTML=`<div class="pipeline-total"><strong>${attemptCount}</strong><span>${snapshot?'recent attempts':'historical records'}</span></div><div class="stacked-bar" role="img" aria-label="Application stage distribution">${pipelineGroups.filter(g=>g.count).map(g=>`<span style="flex:${g.count};background:${g.color}" title="${esc(g.name)} ${g.count}"></span>`).join('')}</div>${pipelineGroups.map(g=>`<div class="pipeline-line"><i class="legend-dot" style="background:${g.color}"></i>${g.name}<b>${g.count}</b></div>`).join('')}`;
+  $('snapshotBanner').innerHTML=snapshot?`<span class="banner-icon"><svg><use href="#i-lock"/></svg></span><div><strong>Private snapshot loaded</strong><p>Updated ${esc(snapshot.generatedAt?fmtTime(snapshot.generatedAt):'unknown')} · local browser only</p></div><a href="#workQueue" class="secondary-button">Manage data <svg><use href="#i-arrow"/></svg></a>`:`<span class="banner-icon"><svg><use href="#i-lock"/></svg></span><div><strong>Private tracker not imported</strong><p>Historical records only. Import your latest work and applications.</p></div><a href="#workQueue" class="secondary-button">Import JSON <svg><use href="#i-arrow"/></svg></a>`;
+  $('recentActivity').innerHTML=scopeRows.slice().sort((a,b)=>String(b.last||'').localeCompare(String(a.last||''))).slice(0,5).map(r=>`<div class="recent-row"><div><b>${esc(r.company)}</b><small>${esc(clip(r.role,80))}</small></div>${tag(ST[r.st]?.label||'Unknown',ST[r.st]?.cls)}<time>${r.last?esc(fmtDay(r.last)):'—'}</time></div>`).join('')||'<p class="empty">No activity yet.</p>';
+  $('badgeApps').textContent=recs.length;$('badgeOffers').textContent=open.length+bOpen.length;$('badgeTasks').textContent=snapshot?openTasks.length:'';
+  $('offerFreshness').textContent=historicalStale?`Historical discovery snapshot (${age(S.lastSyncedAt).text}); do not treat these as verified live vacancies. Check the original listing and existing application before applying.`:'Verify source and application history before acting.';
 
   // ---- Freshness ----
   const fr = [];
@@ -397,13 +406,13 @@ function render(M) {
   $('freshList').innerHTML = fr.join('');
   $('siteList').innerHTML = (S.sourcesChecked || []).map(s => `<li>${link(s.url, s.label) || esc(s.label)} — ${s.checkedAt ? esc(fmtTime(s.checkedAt)) + ' (' + age(s.checkedAt).text + ')' : 'not recorded'} ${tag(s.status || '', s.status === 'ok' ? 'good' : 'warn')}</li>`).join('') || '<li>None recorded.</li>';
   const stale=age(S.lastSyncedAt);
-  if($('dataFreshness')){$('dataFreshness').textContent=(stale.stale?'Historical snapshot · ':'Snapshot · ')+stale.text+(M.snapshot?' · Private import active':'');$('dataFreshness').classList.toggle('stale',stale.stale);}
-  $('foot').textContent = `Public source last synced ${S.lastSyncedAt||'unknown'}; ${M.snapshot?'private snapshot imported locally.':'no private snapshot imported.'} This is not a live search.`;
+  if($('dataFreshness')){$('dataFreshness').textContent=M.snapshot?'Private snapshot loaded':(stale.stale?'Historical snapshot · ':'Snapshot · ')+stale.text;$('dataFreshness').classList.toggle('stale',!M.snapshot&&stale.stale);}
+  $('foot').textContent = `Archive last synced ${S.lastSyncedAt||'unknown'}; ${M.snapshot?'private snapshot imported locally.':'no private snapshot imported.'} This is not a live search.`;
   window.__dash = {open: open.length, backup: bOpen.length, applied: active.length + spec.length + rejected.length, spec: spec.length, unfinished: unfinished.length, active: active.length, rejected: rejected.length, closed: closed.length, queue: q.length, next: items.length};
   document.dispatchEvent(new CustomEvent('dash:rendered'));
 }
 
-let LAST_MODEL=null,renderSeq=0;
+const PAGE_SIZE=15;let applicationPage=1;let LAST_MODEL=null,renderSeq=0;
 async function refresh() {
   try { const id=++renderSeq;const m=await buildModel();if(id===renderSeq){LAST_MODEL=m;render(m);} }
   catch (e) { console.error(e); $('loadError').innerHTML = `<p class="notice err">Could not render the dashboard: ${esc(e.message)}</p>`; }
@@ -427,7 +436,9 @@ window.dashSetPrivate = async (map, signedIn) => {
   document.body.classList.toggle('signed', !!signedIn);
   if (STATE) await refresh();
 };
-for(const id of ['searchOffers','offerFilter','searchApplications','applicationFilter']){const input=$(id);if(input)input.addEventListener(input.tagName==='SELECT'?'change':'input',()=>LAST_MODEL&&render(LAST_MODEL));}
+for(const id of ['searchOffers','offerFilter','searchApplications','applicationFilter','applicationScope','applicationSort']){const input=$(id);if(input)input.addEventListener(input.tagName==='SELECT'?'change':'input',()=>{applicationPage=1;if(LAST_MODEL)render(LAST_MODEL);});}
+$('applicationPagination').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b||b.disabled||!LAST_MODEL)return;applicationPage+=b.dataset.page==='next'?1:-1;render(LAST_MODEL);});
+$('applicationSummary').addEventListener('click',e=>{const b=e.target.closest('button[data-status-filter]');if(!b||!LAST_MODEL)return;$('applicationFilter').value=b.dataset.statusFilter;applicationPage=1;render(LAST_MODEL);});
 document.addEventListener('pfe:private-snapshot-changed',()=>STATE&&refresh());
 initWorkQueue();
 start();
