@@ -1,113 +1,148 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>PFE 2027 — Mohssine</title>
-<style>
-:root{--bg:#0f1115;--card:#181b22;--card2:#1e222b;--line:#2a2f3a;--text:#e7e9ee;--muted:#9aa3b2;--accent:#7aa2ff;--good:#4cc38a;--warn:#f0b54a;--bad:#ef6b6b;--info:#5ab0f0;--r:12px}
-@media (prefers-color-scheme:light){:root{--bg:#f5f6f8;--card:#fff;--card2:#f0f2f5;--line:#dfe3ea;--text:#1b1f27;--muted:#5d6676;--accent:#2f5bd3;--good:#1c8a57;--warn:#a96a00;--bad:#c23b3b;--info:#1f74b8}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-main{max-width:980px;margin:0 auto;padding:16px 14px 60px}
-header h1{font-size:22px;margin:4px 0 2px}
-header p{margin:0;color:var(--muted);font-size:13px}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:6px 0 4px;border-bottom:1px solid var(--line)}
-nav a{white-space:nowrap;padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--text)}
-nav a b{color:var(--muted);font-weight:600;margin-left:4px}
-section{margin-top:22px}
-h2{font-size:17px;margin:0 0 4px;display:flex;align-items:baseline;gap:8px}
-h2 small{color:var(--muted);font-weight:500;font-size:13px}
-.lead{color:var(--muted);font-size:13px;margin:0 0 10px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:12px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px}
-.stat b{display:block;font-size:22px}.stat span{color:var(--muted);font-size:12px}
-.list{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
-.card{min-width:0;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
-.card.urgent{border-left:4px solid var(--warn)}.card.hot{border-left:4px solid var(--bad)}.card.ok{border-left:4px solid var(--good)}
-.card h3{font-size:15px;margin:0}
-.card .co{font-weight:700}
-.row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px;font-size:13px;color:var(--muted)}
-.row.t{color:var(--text)}
-.kv{margin:6px 0 0;font-size:13px}.kv dt{color:var(--muted);float:left;width:92px;clear:left}.kv dd{margin:0 0 3px 92px;overflow-wrap:anywhere}
-@media (max-width:520px){.kv dt{float:none;width:auto}.kv dd{margin-left:0}}
-.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line);color:var(--muted);max-width:100%;overflow-wrap:anywhere}
-.tag.good{color:var(--good);border-color:currentColor}.tag.warn{color:var(--warn);border-color:currentColor}.tag.bad{color:var(--bad);border-color:currentColor}.tag.info{color:var(--info);border-color:currentColor}
-.tag.solid{background:var(--card2)}
-.empty{color:var(--muted);font-size:14px;padding:10px 0}
-details.more{margin-top:10px}details.more>summary{cursor:pointer;color:var(--accent);font-size:14px;padding:6px 0}
-.table{width:100%;border-collapse:collapse;font-size:13px}
-.table td,.table th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-.table th{color:var(--muted);font-weight:600;font-size:12px}
-.table td.nowrap{white-space:nowrap}
-@media (max-width:640px){.table thead{display:none}.table tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}.table td{display:block;border:0;padding:2px 0}.table td[data-l]:before{content:attr(data-l) ": ";color:var(--muted)}}
-.fresh{font-size:13px}.fresh li{margin:3px 0}
-.notice{background:var(--card2);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;font-size:13px;color:var(--muted)}
-.err{color:var(--bad)}
-.priv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
-button{font:inherit;font-size:13px;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}
-button:disabled{opacity:.5;cursor:default}
-.markbar{display:none;gap:6px;margin-top:8px}.signed .markbar{display:flex}
-footer{margin-top:30px;color:var(--muted);font-size:12px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0e1523">
+  <title>PFE 2027 · Command center</title>
+  <link rel="stylesheet" href="./dashboard.css">
 </head>
 <body>
-<main>
-<header>
-  <h1>PFE 2027 search</h1>
-  <p>Mohssine — Software Engineering, ENSA Al Hoceima — available from 1 February 2027. Read-only summary: nothing on this page applies, sends or contacts anyone.</p>
-  <div class="stats" id="stats"></div>
-</header>
-<nav id="nav"></nav>
-<div id="loadError"></div>
+<a class="skip-link" href="#content">Skip to content</a>
+<aside class="sidebar" aria-label="Dashboard navigation">
+  <a class="brand" href="#overview" aria-label="PFE Desk home">
+    <span class="brand-mark" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 14.5V17M12 10v7m4.5-10v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+    <span><strong>PFE Desk</strong><small>Command center / 2027</small></span>
+  </a>
+  <div class="nav-label">Workspace</div>
+  <a class="sidebar-link" href="#overview">Overview</a>
+  <a class="sidebar-link" href="#workQueue">Work queue</a>
+  <nav id="nav" aria-label="Application sections">
+    <a href="#next">Do next</a><a href="#open">Open</a><a href="#backup">Backup</a><a href="#applied">Applied</a><a href="#sources">Sources</a>
+  </nav>
+  <a class="sidebar-link" href="#closed">Archived</a>
+  <div class="sidebar-foot">
+    <span class="snapshot-dot" aria-hidden="true"></span>
+    <div><strong>Snapshot tracker</strong><small>No automatic sending</small></div>
+  </div>
+</aside>
 
-<section id="next">
-  <h2>Do next <small id="nextCount"></small></h2>
-  <p class="lead">Interviews, tests and deadlines that are still ahead, then the main tracker's open to-dos.</p>
-  <div class="list" id="nextList"></div>
-</section>
+<main id="content">
+  <header id="overview" class="overview">
+    <div class="top-line">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> Internship search / 2027</span>
+      <a class="quiet-link freshness-link" href="#sources"><span id="dataFreshness">Snapshot freshness</span> <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="hero">
+      <div><h1>Application command center</h1><p>Own your pipeline, prioritize the next action, and track genuine progress.</p></div>
+      <div class="campaign-meta"><span>Available from</span><strong>01 Feb 2027</strong></div>
+    </div>
+    <div class="stats" id="stats" aria-live="polite" aria-label="Application statistics">
+      <p class="loading">Loading application snapshot…</p>
+    </div>
+    <div class="overview-note"><span aria-hidden="true">ⓘ</span> Snapshot-based tracker. No applications or messages are sent from this page.</div>
+  </header>
+  <div id="loadError" role="alert"></div>
 
-<section id="open">
-  <h2>Open offers, not applied <small id="openCount"></small></h2>
-  <p class="lead">Sorted by deadline, then fit. Anything with an application on record is moved to Applied below.</p>
-  <div class="list" id="openList"></div>
-  <details class="more" id="checkWrap"><summary id="checkSum"></summary>
-    <p class="lead">Seen on Indeed or LinkedIn, not confirmed as PFE offers or as applied. Check the platform's history before applying again.</p>
-    <div class="list" id="checkList"></div></details>
-</section>
+  <section id="next" aria-labelledby="nextHeading">
+    <div class="section-head">
+      <div><span class="section-kicker">01 / Action center</span><h2 id="nextHeading">Do next <small id="nextCount"></small></h2></div>
+      <a class="quiet-link" href="#workQueue">See work queue <span aria-hidden="true">↓</span></a>
+    </div>
+    <p class="lead">Upcoming interviews, tests, deadlines, and application steps that still need attention.</p>
+    <div class="list action-list" id="nextList"></div>
+  </section>
 
-<section id="backup">
-  <h2>Backup search — Maya <small id="backupCount"></small></h2>
-  <p class="lead" id="backupLead">Offers Maya found that were not in the main list at the last comparison. Kept separate from the main list; an offer leaves this section once the main list covers it or you apply.</p>
-  <div class="list" id="backupList"></div>
-</section>
+  <section id="workQueue" aria-labelledby="workQueueHeading">
+    <div class="section-head">
+      <div><span class="section-kicker">02 / Organize</span><h2 id="workQueueHeading">Work queue <small id="workQueueCount"></small></h2></div>
+      <span class="privacy-cue"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="2"/></svg>Local only</span>
+    </div>
+    <p class="lead" id="workQueueHelp">Import a private task snapshot to track next actions and blockers here. The queue stays in this browser; nothing is uploaded to the public repository.</p>
+    <div class="queue-toolbar" aria-label="Work queue controls">
+      <label class="file-button" for="workQueueImport">Import JSON</label>
+      <input class="visually-hidden" id="workQueueImport" type="file" accept=".json,application/json" aria-describedby="workQueueHelp">
+      <button type="button" id="workQueueExport">Export JSON</button>
+      <button type="button" class="danger-button" id="workQueueClear">Clear local queue</button>
+    </div>
+    <p id="workQueueStatus" class="queue-status" role="status" aria-live="polite"></p>
+    <div class="list queue-grid" id="workQueueList"><p class="empty">No private work queue loaded. Import a JSON snapshot to begin.</p></div>
+  </section>
 
-<section id="applied">
-  <h2>Applied <small id="appliedCount"></small></h2>
-  <p class="lead">One row per company and role, newest activity first. Status comes from the latest reply or notice on record.</p>
-  <div id="appliedActive"></div>
-  <details class="more" id="specWrap"><summary id="specSum"></summary><div id="appliedSpec"></div></details>
-  <details class="more" id="rejWrap"><summary id="rejSum"></summary><div id="appliedRejected"></div></details>
-</section>
+  <section id="open" aria-labelledby="openHeading">
+    <div class="section-head"><div><span class="section-kicker">03 / Discover</span><h2 id="openHeading">Open opportunities <small id="openCount"></small></h2></div></div>
+    <p class="lead">Not yet applied. Ordered by deadline and fit. Cross-check the original posting before acting.</p>
+    <div class="filter-bar" aria-label="Opportunity filters">
+      <label class="search-field"><span>Search opportunities</span><input type="search" id="searchOffers" placeholder="Employer, role, location…" autocomplete="off"></label>
+      <label><span>Show</span><select id="offerFilter"><option value="all">All offers</option><option value="verified">Verified title</option><option value="strong">Strong fit</option><option value="paid">Paid</option></select></label>
+    </div>
+    <div class="list offer-list" id="openList"></div>
+    <details class="more" id="checkWrap"><summary id="checkSum">Seen but not confirmed</summary>
+      <p class="lead">Seen on Indeed or LinkedIn, not confirmed as PFE offers or as applied. Check the platform’s history before applying again.</p>
+      <div class="list" id="checkList"></div>
+    </details>
+  </section>
 
-<section id="closed">
-  <details class="more"><summary id="closedSum">Closed or past deadline</summary><div class="list" id="closedList"></div></details>
-</section>
+  <section id="backup" aria-labelledby="backupHeading">
+    <div class="section-head"><div><span class="section-kicker">04 / Discovery archive</span><h2 id="backupHeading">Backup search <small id="backupCount"></small></h2></div></div>
+    <p class="lead" id="backupLead">Additional offers from the backup search, separated from the main registry to avoid duplicates.</p>
+    <div class="list offer-list" id="backupList"></div>
+  </section>
 
-<section id="sources">
-  <h2>Sources and freshness</h2>
-  <p class="lead">When each source was really last checked. This page shows that data as it was then; it does not check anything live.</p>
-  <ul class="fresh" id="freshList"></ul>
-  <details class="more"><summary>Job sites checked by the main tracker</summary><ul class="fresh" id="siteList"></ul></details>
-  <div class="notice" style="margin-top:10px"><b>Labels.</b> <span class="tag good">verified</span> seen on the listing, in an employer email or a platform notice. <span class="tag warn">unverified</span> from an aggregator, an import or a copy, not confirmed at the source. <span class="tag">you reported</span> you said so; no confirmation seen.</div>
-  <div class="priv" style="margin-top:10px" id="privBar"><span id="privStatus">Private applied marks: not signed in.</span><button id="privIn" type="button">Sign in to load them</button><button id="privOut" type="button" hidden>Sign out</button></div>
-</section>
+  <section id="applied" aria-labelledby="appliedHeading">
+    <div class="section-head"><div><span class="section-kicker">05 / Pipeline</span><h2 id="appliedHeading">Application history <small id="appliedCount"></small></h2></div></div>
+    <p class="lead">Matches use the exact listing or a specific employer and role. Distinct roles remain separate.</p><p id="privateCoverage" class="lead">Historical public source only. Import a private snapshot for recent work.</p>
+    <div class="filter-bar" aria-label="Application filters">
+      <label class="search-field"><span>Search applications</span><input type="search" id="searchApplications" placeholder="Employer, role, channel…" autocomplete="off"></label>
+      <label><span>Status</span><select id="applicationFilter"><option value="all">All statuses</option><option value="interview">Interview</option><option value="assessment">Assessment pending</option><option value="done">Assessment done</option><option value="viewed">Viewed</option><option value="ack">Confirmed received</option><option value="applied">Applied, no reply</option><option value="reported">User reported</option><option value="rejected">Rejected</option><option value="bounced">Bounced</option><option value="incomplete">Not finished</option><option value="pending">Delivery pending</option><option value="draft">Draft</option><option value="closed">Closed</option><option value="unknown">Unknown</option></select></label>
+    </div>
+    <div class="table-shell" id="appliedActive"></div>
+    <details class="more" id="specWrap"><summary id="specSum">Speculative emails</summary><div class="table-shell" id="appliedSpec"></div></details>
+    <details class="more" id="rejWrap"><summary id="rejSum">Rejected or bounced</summary><div class="table-shell" id="appliedRejected"></div></details>
+  </section>
 
-<footer id="foot"></footer>
+  <section id="closed" aria-label="Archived listings">
+    <div class="section-head"><div><span class="section-kicker">06 / Archive</span><h2>Archived listings</h2></div></div>
+    <details class="more"><summary id="closedSum">Closed or past deadline</summary><div class="list" id="closedList"></div></details>
+  </section>
+
+  <section id="sources" aria-labelledby="sourcesHeading">
+    <div class="section-head"><div><span class="section-kicker">07 / Audit</span><h2 id="sourcesHeading">Sources &amp; access</h2></div></div>
+    <p class="lead">Last verified timestamps for each source, not a live check.</p>
+    <ul class="fresh source-list" id="freshList"></ul>
+    <details class="more"><summary>Job sites checked by the main tracker</summary><ul class="fresh" id="siteList"></ul></details>
+    <div class="notice"><b>Evidence key</b> <span class="tag good">verified</span> employer email, listing or platform notice. <span class="tag warn">unverified</span> not confirmed at source. <span class="tag">you reported</span> recorded as your statement.</div>
+    <div class="priv" id="privBar"><div><strong>Private application marks</strong><span id="privStatus">Not signed in.</span></div><div class="priv-actions"><button id="privIn" type="button">Sign in with GitHub</button><button id="privOut" type="button" hidden>Sign out</button></div></div>
+  </section>
+
+  <footer id="foot"></footer>
 </main>
+
 <script type="module" src="./app.js"></script>
 <script type="module" src="./private.js"></script>
+<script>
+/* Anchor navigation stays accessible even without JavaScript. */
+(() => {
+  const side = document.querySelector('.sidebar');
+  const sections = [...document.querySelectorAll('main > header[id], main > section[id]')];
+  function update() {
+    const current = [...sections].reverse().find(section => section.getBoundingClientRect().top <= (innerWidth <= 760 ? 155 : 115)) || sections[0];
+    for (const a of side.querySelectorAll('a[href^="#"]')) {
+      if (a.getAttribute('href') === '#' + current.id && !a.classList.contains('brand')) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    }
+  }
+  let pending = false;
+  addEventListener('scroll', () => {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => { pending = false; update(); });
+  }, {passive:true});
+  addEventListener('hashchange', update);
+  document.addEventListener('dash:rendered', update);
+  update();
+})();
+</script>
 </body>
 </html>
