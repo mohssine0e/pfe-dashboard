@@ -2,8 +2,8 @@
 // (main tracker + backupSearch) and applied-evidence.json (Gmail events and the
 // email tracker summary). Read-only: no send, apply or mailto controls.
 
-import {companyKey as coKey, sameCompany, roleSimilarity as roleSim, roleMatch, roleTokens, postingKey as urlKey, samePosting, STATUS as ST, classify, isSubmitted, chooseStatus, moroccoDay, moroccoTime} from './tracker-core.js';
-import {getSnapshot, initWorkQueue, matchOpportunityAudit} from './work-queue.js';
+import {companyKey as coKey, sameCompany, roleSimilarity as roleSim, roleMatch, roleTokens, postingKey as urlKey, samePosting, STATUS as ST, classify, isSubmitted, chooseStatus, moroccoDay, moroccoTime} from './tracker-core.js?v=20270101-4';
+import {getSnapshot, initWorkQueue, matchOpportunityAudit} from './work-queue.js?v=20270101-4';
 const $ = id => document.getElementById(id);
 // Times use the viewer's own clock and time zone.
 const NOW = new Date();
