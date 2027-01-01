@@ -1,148 +1,67 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
-  <meta name="theme-color" content="#0e1523">
-  <title>PFE 2027 · Command center</title>
-  <link rel="stylesheet" href="./dashboard.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101216">
+<title>PFE / Desk</title><link rel="stylesheet" href="./dashboard.css">
 </head>
 <body>
+<svg class="symbol-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol><symbol id="i-task" viewBox="0 0 24 24"><path d="m4 6 2 2 4-4M12 6h8M4 13l2 2 4-4M12 13h8M4 20h6M12 20h8"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M4.9 19.1l2.2-2.2M16.9 7.1l2.2-2.2"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></symbol></svg>
 <a class="skip-link" href="#content">Skip to content</a>
-<aside class="sidebar" aria-label="Dashboard navigation">
-  <a class="brand" href="#overview" aria-label="PFE Desk home">
-    <span class="brand-mark" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 14.5V17M12 10v7m4.5-10v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
-    <span><strong>PFE Desk</strong><small>Command center / 2027</small></span>
-  </a>
-  <div class="nav-label">Workspace</div>
-  <a class="sidebar-link" href="#overview">Overview</a>
-  <a class="sidebar-link" href="#workQueue">Work queue</a>
-  <nav id="nav" aria-label="Application sections">
-    <a href="#next">Do next</a><a href="#open">Open</a><a href="#backup">Backup</a><a href="#applied">Applied</a><a href="#sources">Sources</a>
+<aside class="sidebar" aria-label="Workspace navigation">
+  <a class="brand" href="#overview"><span class="logo-mark">P<span>↗</span></span><span><strong>PFE<span class="brand-slash">/</span>Desk</strong><small>INTERNSHIP WORKSPACE</small></span></a>
+  <div class="side-caption">WORKSPACE</div>
+  <nav id="nav" aria-label="Dashboard pages">
+    <a href="#overview" data-route="overview"><svg><use href="#i-grid"/></svg><span>Overview</span></a>
+    <a href="#applied" data-route="applied"><svg><use href="#i-list"/></svg><span>Applications</span><b id="badgeApps"></b></a>
+    <a href="#open" data-route="open"><svg><use href="#i-search"/></svg><span>Opportunities</span><b id="badgeOffers"></b></a>
+    <a href="#workQueue" data-route="workQueue"><svg><use href="#i-task"/></svg><span>Tasks</span><b id="badgeTasks"></b></a>
+    <a href="#sources" data-route="sources"><svg><use href="#i-settings"/></svg><span>Settings</span></a>
   </nav>
-  <a class="sidebar-link" href="#closed">Archived</a>
-  <div class="sidebar-foot">
-    <span class="snapshot-dot" aria-hidden="true"></span>
-    <div><strong>Snapshot tracker</strong><small>No automatic sending</small></div>
-  </div>
+  <div class="side-bottom"><div class="campaign-mini"><span class="mini-dot"></span><div><b>PFE 2027</b><small>Starting February 1</small></div></div><p>Private records are stored in this browser only.</p></div>
 </aside>
-
 <main id="content">
-  <header id="overview" class="overview">
-    <div class="top-line">
-      <span class="eyebrow"><span class="eyebrow-dot"></span> Internship search / 2027</span>
-      <a class="quiet-link freshness-link" href="#sources"><span id="dataFreshness">Snapshot freshness</span> <span aria-hidden="true">↗</span></a>
-    </div>
-    <div class="hero">
-      <div><h1>Application command center</h1><p>Own your pipeline, prioritize the next action, and track genuine progress.</p></div>
-      <div class="campaign-meta"><span>Available from</span><strong>01 Feb 2027</strong></div>
-    </div>
-    <div class="stats" id="stats" aria-live="polite" aria-label="Application statistics">
-      <p class="loading">Loading application snapshot…</p>
-    </div>
-    <div class="overview-note"><span aria-hidden="true">ⓘ</span> Snapshot-based tracker. No applications or messages are sent from this page.</div>
-  </header>
-  <div id="loadError" role="alert"></div>
-
-  <section id="next" aria-labelledby="nextHeading">
-    <div class="section-head">
-      <div><span class="section-kicker">01 / Action center</span><h2 id="nextHeading">Do next <small id="nextCount"></small></h2></div>
-      <a class="quiet-link" href="#workQueue">See work queue <span aria-hidden="true">↓</span></a>
-    </div>
-    <p class="lead">Upcoming interviews, tests, deadlines, and application steps that still need attention.</p>
-    <div class="list action-list" id="nextList"></div>
+ <div class="topbar"><div class="crumb"><span class="crumb-home">Workspace</span><span class="crumb-separator">/</span><span id="pageTitle">Overview</span></div><div class="top-actions"><a href="#sources" class="live-indicator"><span id="dataFreshness">Loading source…</span></a><button type="button" id="themeToggle" class="icon-button" aria-label="Toggle light and dark theme"><svg><use href="#i-moon"/></svg></button><a class="primary-button quick-import" href="#workQueue"><svg><use href="#i-upload"/></svg><span>Import</span></a></div></div>
+ <div id="loadError" role="alert"></div>
+ <div class="view" data-view="overview" id="overview">
+  <header class="page-heading dashboard-heading"><div><div class="eyebrow"><span class="mini-dot"></span> PFE 2027 SEARCH</div><h1>Overview<span class="headline-period">.</span></h1><p>Know what needs attention, then move it forward.</p></div><div class="date-slab"><span>AVAILABLE FROM</span><strong>01 FEB</strong><small>2027 · 5–6 months</small></div></header>
+  <div id="snapshotBanner" class="snapshot-banner"><span class="banner-icon"><svg><use href="#i-lock"/></svg></span><div><strong>Private tracker</strong><p>Import your latest snapshot to see your current work.</p></div><a href="#workQueue" class="secondary-button">Import snapshot <svg><use href="#i-arrow"/></svg></a></div>
+  <div id="stats" class="stats" aria-live="polite" aria-label="Application statistics"><p class="loading">Loading application snapshot…</p></div>
+  <div class="dashboard-grid"><section id="next" class="panel action-panel"><div class="panel-heading"><div><span class="overline">PRIORITIES</span><h2>Up next <small id="nextCount"></small></h2></div><a href="#workQueue" class="text-link">All tasks <svg><use href="#i-arrow"/></svg></a></div><div id="nextList" class="list action-list"></div></section>
+  <section class="panel pipeline-panel"><div class="panel-heading"><div><span class="overline">PROGRESS</span><h2>Application pipeline</h2></div></div><div id="pipelineSummary" class="pipeline-summary"></div><a href="#applied" class="panel-link">Explore applications <svg><use href="#i-arrow"/></svg></a></section></div>
+  <section class="panel recent-panel"><div class="panel-heading"><div><span class="overline">LATEST</span><h2>Recent activity</h2></div><a href="#applied" class="text-link">All applications <svg><use href="#i-arrow"/></svg></a></div><div id="recentActivity"></div></section>
+ </div>
+ <div class="view" data-view="applied" hidden>
+  <section id="applied"><header class="page-heading"><div><span class="eyebrow">PIPELINE</span><h1>Applications<span class="headline-period">.</span></h1><p id="privateCoverage">Historical public source only. Import a private snapshot for recent work.</p></div><div class="page-amount"><b id="appliedCount"></b><span>RECORDS</span></div></header>
+  <div id="applicationSummary" class="status-strip" aria-label="Application status overview"></div>
+  <div class="filter-bar"><label class="search-field"><svg><use href="#i-search"/></svg><input type="search" id="searchApplications" aria-label="Search applications" placeholder="Search company or role…" autocomplete="off"></label><select id="applicationFilter" aria-label="Status"><option value="all">All statuses</option><option value="interview">Interview</option><option value="assessment">Assessment</option><option value="done">Test done</option><option value="viewed">Viewed</option><option value="ack">Received</option><option value="applied">Submitted</option><option value="reported">Reported applied</option><option value="rejected">Rejected</option><option value="bounced">Bounced</option><option value="incomplete">Incomplete</option><option value="pending">Delivery pending</option><option value="draft">Draft</option><option value="closed">Closed</option><option value="unknown">Unverified</option></select><select id="applicationScope" aria-label="Record source"><option value="all">All records</option><option value="private">Recent private records</option><option value="historical">Historical records</option></select><select id="applicationSort" aria-label="Sort applications"><option value="recent">Latest first</option><option value="stage">Most advanced</option><option value="company">Company A–Z</option></select></div>
+  <div class="panel application-panel"><div class="table-top"><strong>Application history</strong><span id="applicationResults" class="muted"></span></div><div id="appliedActive" class="table-shell"></div><div id="applicationPagination" class="pagination" aria-label="Application pages"></div></div>
+  <div hidden id="specWrap"><span id="specSum"></span><div id="appliedSpec"></div></div><div hidden id="rejWrap"><span id="rejSum"></span><div id="appliedRejected"></div></div></section>
+ </div>
+ <div class="view" data-view="open" hidden>
+  <header class="page-heading"><div><span class="eyebrow">DISCOVERY</span><h1>Opportunities<span class="headline-period">.</span></h1><p>Compare archived discovery records and verify vacancies before applying.</p></div></header>
+  <div id="offerFreshness" class="warning-note"></div>
+  <div class="segmented" role="group" aria-label="Opportunity grouping"><button type="button" data-offer-tab="open" aria-pressed="true">Candidates <b id="openCount"></b></button><button type="button" data-offer-tab="backup" aria-pressed="false">Backup <b id="backupCount"></b></button><button type="button" data-offer-tab="checks" aria-pressed="false">Verify <b id="checkCount"></b></button><button type="button" data-offer-tab="closed" aria-pressed="false">Archived</button></div>
+  <div class="filter-bar"><label class="search-field"><svg><use href="#i-search"/></svg><input type="search" id="searchOffers" aria-label="Search opportunities" placeholder="Company, role, location…" autocomplete="off"></label><select id="offerFilter" aria-label="Offer filter"><option value="all">All</option><option value="verified">Verified title</option><option value="strong">Strong fit</option><option value="paid">Paid (stated)</option></select></div>
+  <section id="open" data-offer-panel="open"><div id="openList" class="list offer-list"></div></section>
+  <section id="backup" data-offer-panel="backup" hidden><p class="muted" id="backupLead">Additional discovered listings, kept separate from the main registry.</p><div id="backupList" class="list offer-list"></div></section>
+  <section id="checkWrap" data-offer-panel="checks" hidden><p id="checkSum" class="muted"></p><div id="checkList" class="list offer-list"></div></section>
+  <section id="closed" data-offer-panel="closed" hidden><p id="closedSum" class="muted"></p><div id="closedList" class="list offer-list"></div></section>
+ </div>
+ <div class="view" data-view="workQueue" hidden>
+  <section id="workQueue"><header class="page-heading"><div><span class="eyebrow">ACTION CENTER</span><h1>Tasks<span class="headline-period">.</span></h1><p>Every commitment, owner, deadline and blocker in one place.</p></div><div class="page-amount"><b id="workQueueCount">0</b><span>OPEN TASKS</span></div></header>
+   <div id="taskSummary" class="task-summary"></div>
+   <div class="panel import-panel"><div class="import-description"><svg><use href="#i-lock"/></svg><div><strong>Private work snapshot</strong><p id="workQueueStatus" role="status" aria-live="polite"></p><p id="workQueueHelp" class="small-muted">Your snapshot is saved locally, not sent to GitHub.</p></div></div><div class="queue-toolbar"><label for="workQueueImport" class="primary-button"><svg><use href="#i-upload"/></svg>Import JSON</label><input class="visually-hidden" id="workQueueImport" type="file" accept=".json,application/json" aria-describedby="workQueueHelp"><button type="button" id="workQueueExport" class="secondary-button">Export</button><button type="button" id="workQueueClear" class="quiet-danger">Clear</button></div></div>
+   <div class="filter-bar"><label class="search-field"><svg><use href="#i-search"/></svg><input id="taskSearch" type="search" aria-label="Search tasks" placeholder="Search tasks…"></label><select id="taskOwner" aria-label="Task owner"><option value="all">Everyone</option><option value="assistant">Sin</option><option value="user">Mine</option><option value="other">External</option></select><select id="taskState" aria-label="Task status"><option value="open">Open</option><option value="all">All statuses</option><option value="blocked">Blocked</option><option value="in progress">In progress</option><option value="todo">To do</option><option value="waiting">Waiting</option><option value="done">Completed</option></select></div>
+   <div id="workQueueList" class="task-list"></div>
   </section>
-
-  <section id="workQueue" aria-labelledby="workQueueHeading">
-    <div class="section-head">
-      <div><span class="section-kicker">02 / Organize</span><h2 id="workQueueHeading">Work queue <small id="workQueueCount"></small></h2></div>
-      <span class="privacy-cue"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="2"/></svg>Local only</span>
-    </div>
-    <p class="lead" id="workQueueHelp">Import a private task snapshot to track next actions and blockers here. The queue stays in this browser; nothing is uploaded to the public repository.</p>
-    <div class="queue-toolbar" aria-label="Work queue controls">
-      <label class="file-button" for="workQueueImport">Import JSON</label>
-      <input class="visually-hidden" id="workQueueImport" type="file" accept=".json,application/json" aria-describedby="workQueueHelp">
-      <button type="button" id="workQueueExport">Export JSON</button>
-      <button type="button" class="danger-button" id="workQueueClear">Clear local queue</button>
-    </div>
-    <p id="workQueueStatus" class="queue-status" role="status" aria-live="polite"></p>
-    <div class="list queue-grid" id="workQueueList"><p class="empty">No private work queue loaded. Import a JSON snapshot to begin.</p></div>
+ </div>
+ <div class="view" data-view="sources" hidden>
+  <section id="sources"><header class="page-heading"><div><span class="eyebrow">SYSTEM</span><h1>Settings<span class="headline-period">.</span></h1><p>See exactly where records came from and when they were checked.</p></div></header>
+   <div class="settings-grid"><section class="panel"><div class="panel-heading"><h2>Data freshness</h2></div><ul id="freshList" class="fresh source-list"></ul><details class="more"><summary>Job sites checked</summary><ul id="siteList" class="fresh"></ul></details></section><section class="panel"><div class="panel-heading"><h2>Private application marks</h2></div><p class="muted" id="privStatus">Not signed in.</p><div class="priv" id="privBar"><button id="privIn" type="button" class="primary-button">Sign in with GitHub</button><button id="privOut" type="button" hidden>Sign out</button></div><p class="muted">Manual marks use the existing private backend. The imported task snapshot stays in this browser.</p><div class="notice"><strong>Evidence labels</strong><p><span class="tag good">verified</span> Source evidence was recorded.<br><span class="tag warn">unverified</span> Check the employer or platform.<br><span class="tag">reported</span> Self-reported status.</p></div></section></div>
   </section>
-
-  <section id="open" aria-labelledby="openHeading">
-    <div class="section-head"><div><span class="section-kicker">03 / Discover</span><h2 id="openHeading">Open opportunities <small id="openCount"></small></h2></div></div>
-    <p class="lead">Not yet applied. Ordered by deadline and fit. Cross-check the original posting before acting.</p>
-    <div class="filter-bar" aria-label="Opportunity filters">
-      <label class="search-field"><span>Search opportunities</span><input type="search" id="searchOffers" placeholder="Employer, role, location…" autocomplete="off"></label>
-      <label><span>Show</span><select id="offerFilter"><option value="all">All offers</option><option value="verified">Verified title</option><option value="strong">Strong fit</option><option value="paid">Paid</option></select></label>
-    </div>
-    <div class="list offer-list" id="openList"></div>
-    <details class="more" id="checkWrap"><summary id="checkSum">Seen but not confirmed</summary>
-      <p class="lead">Seen on Indeed or LinkedIn, not confirmed as PFE offers or as applied. Check the platform’s history before applying again.</p>
-      <div class="list" id="checkList"></div>
-    </details>
-  </section>
-
-  <section id="backup" aria-labelledby="backupHeading">
-    <div class="section-head"><div><span class="section-kicker">04 / Discovery archive</span><h2 id="backupHeading">Backup search <small id="backupCount"></small></h2></div></div>
-    <p class="lead" id="backupLead">Additional offers from the backup search, separated from the main registry to avoid duplicates.</p>
-    <div class="list offer-list" id="backupList"></div>
-  </section>
-
-  <section id="applied" aria-labelledby="appliedHeading">
-    <div class="section-head"><div><span class="section-kicker">05 / Pipeline</span><h2 id="appliedHeading">Application history <small id="appliedCount"></small></h2></div></div>
-    <p class="lead">Matches use the exact listing or a specific employer and role. Distinct roles remain separate.</p><p id="privateCoverage" class="lead">Historical public source only. Import a private snapshot for recent work.</p>
-    <div class="filter-bar" aria-label="Application filters">
-      <label class="search-field"><span>Search applications</span><input type="search" id="searchApplications" placeholder="Employer, role, channel…" autocomplete="off"></label>
-      <label><span>Status</span><select id="applicationFilter"><option value="all">All statuses</option><option value="interview">Interview</option><option value="assessment">Assessment pending</option><option value="done">Assessment done</option><option value="viewed">Viewed</option><option value="ack">Confirmed received</option><option value="applied">Applied, no reply</option><option value="reported">User reported</option><option value="rejected">Rejected</option><option value="bounced">Bounced</option><option value="incomplete">Not finished</option><option value="pending">Delivery pending</option><option value="draft">Draft</option><option value="closed">Closed</option><option value="unknown">Unknown</option></select></label>
-    </div>
-    <div class="table-shell" id="appliedActive"></div>
-    <details class="more" id="specWrap"><summary id="specSum">Speculative emails</summary><div class="table-shell" id="appliedSpec"></div></details>
-    <details class="more" id="rejWrap"><summary id="rejSum">Rejected or bounced</summary><div class="table-shell" id="appliedRejected"></div></details>
-  </section>
-
-  <section id="closed" aria-label="Archived listings">
-    <div class="section-head"><div><span class="section-kicker">06 / Archive</span><h2>Archived listings</h2></div></div>
-    <details class="more"><summary id="closedSum">Closed or past deadline</summary><div class="list" id="closedList"></div></details>
-  </section>
-
-  <section id="sources" aria-labelledby="sourcesHeading">
-    <div class="section-head"><div><span class="section-kicker">07 / Audit</span><h2 id="sourcesHeading">Sources &amp; access</h2></div></div>
-    <p class="lead">Last verified timestamps for each source, not a live check.</p>
-    <ul class="fresh source-list" id="freshList"></ul>
-    <details class="more"><summary>Job sites checked by the main tracker</summary><ul class="fresh" id="siteList"></ul></details>
-    <div class="notice"><b>Evidence key</b> <span class="tag good">verified</span> employer email, listing or platform notice. <span class="tag warn">unverified</span> not confirmed at source. <span class="tag">you reported</span> recorded as your statement.</div>
-    <div class="priv" id="privBar"><div><strong>Private application marks</strong><span id="privStatus">Not signed in.</span></div><div class="priv-actions"><button id="privIn" type="button">Sign in with GitHub</button><button id="privOut" type="button" hidden>Sign out</button></div></div>
-  </section>
-
-  <footer id="foot"></footer>
+ </div>
+ <footer id="foot"></footer>
 </main>
-
-<script type="module" src="./app.js"></script>
-<script type="module" src="./private.js"></script>
-<script>
-/* Anchor navigation stays accessible even without JavaScript. */
-(() => {
-  const side = document.querySelector('.sidebar');
-  const sections = [...document.querySelectorAll('main > header[id], main > section[id]')];
-  function update() {
-    const current = [...sections].reverse().find(section => section.getBoundingClientRect().top <= (innerWidth <= 760 ? 155 : 115)) || sections[0];
-    for (const a of side.querySelectorAll('a[href^="#"]')) {
-      if (a.getAttribute('href') === '#' + current.id && !a.classList.contains('brand')) a.setAttribute('aria-current', 'location');
-      else a.removeAttribute('aria-current');
-    }
-  }
-  let pending = false;
-  addEventListener('scroll', () => {
-    if (pending) return;
-    pending = true;
-    requestAnimationFrame(() => { pending = false; update(); });
-  }, {passive:true});
-  addEventListener('hashchange', update);
-  document.addEventListener('dash:rendered', update);
-  update();
-})();
-</script>
-</body>
-</html>
+<script type="module" src="./app.js"></script><script type="module" src="./private.js"></script><script type="module" src="./workspace.js"></script>
+</body></html>
